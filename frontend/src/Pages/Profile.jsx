@@ -1,8 +1,8 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AppContext } from "../context/AppContext";
 import { NavLink, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { EllipsisVertical, Heart } from "lucide-react";
+import { AlertTriangle, EllipsisVertical, Heart, Loader2, Pencil, Trash2, X } from "lucide-react";
 import EditProfileModel from "../components/EditProfileModel";
 import assets from "../assets/assets";
 import { getOptimizedImageUrl } from "../utils/imageOptimizer";
@@ -11,6 +11,7 @@ function Profile() {
   const { api, navigate, setUser, user } = useContext(AppContext);
   const { userId } = useParams();
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState(null);
   const [active, setActive] = useState("post");
   const [posts, setPosts] = useState([]);
@@ -19,6 +20,7 @@ function Profile() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const dropdownRef = useRef(null);
 
   // Fetching user profile //
   const fetchList = async () => {
@@ -67,7 +69,7 @@ function Profile() {
   // Handling Delete user
   const handleDeleteUser = async () => {
     try {
-      setLoading(true);
+      setDeleting(true);
 
       const response = await api.delete("/api/user/delete-account");
 
@@ -75,6 +77,7 @@ function Profile() {
         toast.success(response.data.message);
         localStorage.removeItem("user");
         setUser(null);
+        setShowConfirm(false);
         navigate("/");
       } else {
         toast.error(response.data.message);
@@ -83,13 +86,37 @@ function Profile() {
       console.error(error);
       toast.error(error.response?.data?.message || "Something went wrong");
     } finally {
-      setLoading(false);
+      setDeleting(false);
     }
   };
 
   useEffect(() => {
     fetchList();
   }, [userId]);
+
+  useEffect(() => {
+    if (!showDropdown && !showConfirm) return;
+
+    const handleClickOutside = (e) => {
+      if (showDropdown && dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setShowDropdown(false);
+      }
+    };
+
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setShowDropdown(false);
+        if (showConfirm && !deleting) setShowConfirm(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showDropdown, showConfirm, deleting]);
 
   // Handling Loading state //
   if (loading)
@@ -110,59 +137,109 @@ function Profile() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Profile info */}
       {(active === "post" || active === "stories") && profile && (
-        <div>
+        <div className="relative">
           {/* Profile edit button and navigation */}
-          {profile?._id === user?._id && (
-            <div className="absolute right-6 md:right-10  p-1 rounded-full hover:bg-gray-200 transition hover:cursor-pointer">
-              <EllipsisVertical onClick={() => setShowDropdown((prev) => !prev)} />
-              {showDropdown && (
-                <div className="absolute right-6 text-sm  ">
-                  <div className="bg-gray-200 w-full  text-center rounded-sm  font-semibold">
-                    <p
-                      className="px-5 py-2 hover:bg-gray-300 mb-0"
-                      onClick={() => {
-                        setShowEdit(true);
-                      }}
-                    >
-                      Edit
-                    </p>
+          {profile?._id === (user?._id || user?.id) && (
+            <div ref={dropdownRef} className="absolute top-0 right-0 z-30">
+              <button
+                type="button"
+                aria-label="Profile options"
+                aria-expanded={showDropdown}
+                onClick={() => setShowDropdown((prev) => !prev)}
+                className="p-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-200 transition"
+              >
+                <EllipsisVertical className="w-5 h-5" />
+              </button>
 
-                    <p
-                      onClick={() => setShowConfirm(true)}
-                      className="text-red-500  text-nowrap hover:bg-gray-300  border-t-2 border-t-white py-2"
-                    >
-                      Delete Acc
-                    </p>
-                  </div>
+              {showDropdown && (
+                <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-100 rounded-xl shadow-lg ring-1 ring-black/5 py-1.5 z-40 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowDropdown(false);
+                      setShowEdit(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition text-left"
+                  >
+                    <Pencil className="w-4 h-4 text-gray-500 shrink-0" />
+                    <span>Edit Profile</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowDropdown(false);
+                      setShowConfirm(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition text-left"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-500 shrink-0" />
+                    <span>Delete Account</span>
+                  </button>
                 </div>
               )}
-              {/* show edit profile */}
-              <div>
-                {showEdit && <EditProfileModel setShowEdit={setShowEdit} profile={profile} setProfile={setProfile} />}
-              </div>
-              {/* Delete confirmation */}
-              <div>
-                {showConfirm && (
-                  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-white py-2 px-2 rounded-lg w-[90%] max-w-md">
-                      <div className="flex justify-end">
-                        <p
-                          onClick={() => setShowConfirm(false)}
-                          className="bg-gray-100 rounded-full w-8 p-2 cursor-pointer"
-                        >
-                          X
-                        </p>
-                      </div>
+            </div>
+          )}
 
-                      <div className="text-center mb-2">
-                        <p>This action will delete all your data.</p>
-                        <button onClick={handleDeleteUser} className="bg-red-600 px-5 py-3 rounded-lg">
-                          Delete
-                        </button>
-                      </div>
-                    </div>
+          {/* Edit profile modal */}
+          {showEdit && <EditProfileModel setShowEdit={setShowEdit} profile={profile} setProfile={setProfile} />}
+
+          {/* Delete confirmation modal */}
+          {showConfirm && (
+            <div
+              onClick={() => !deleting && setShowConfirm(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity duration-200"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-account-title"
+                className="w-full max-w-sm rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-gray-100"
+              >
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    aria-label="Close confirmation"
+                    onClick={() => setShowConfirm(false)}
+                    className="p-1.5 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50 transition"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="text-center px-1">
+                  <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-red-50 border border-red-100 flex items-center justify-center">
+                    <AlertTriangle className="w-6 h-6 text-red-600" />
                   </div>
-                )}
+                  <h3 id="delete-account-title" className="text-lg font-bold text-gray-900 mb-0">
+                    Delete Account?
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1.5 mb-0">
+                    This action is permanent and will delete all your profile data, posts, and stories.
+                  </p>
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row gap-2.5 mt-6">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setShowConfirm(false)}
+                    className="w-full sm:flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleDeleteUser}
+                    className="w-full sm:flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 active:scale-95"
+                  >
+                    {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {deleting ? "Deleting..." : "Delete Account"}
+                  </button>
+                </div>
               </div>
             </div>
           )}
