@@ -1,4 +1,4 @@
-import { MessageCircleMore, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircleMore, Search } from "lucide-react";
 import { useContext, useRef, useState } from "react";
 import { AppContext } from "../../context/AppContext";
 import { toast } from "react-hot-toast";
@@ -9,10 +9,18 @@ function EmptyMessageState({ users = [], onSelectUser }) {
   const { user } = useContext(AppContext);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
   const filteredUsers = users.filter((item) =>
     item.name?.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
+
+  const scrollSideways = (direction) => {
+    scrollContainerRef.current?.scrollBy({
+      left: direction * 320,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <div className="flex flex-col w-full h-full bg-gradient-to-b from-white via-gray-50/70 to-gray-100/60 overflow-hidden">
@@ -52,26 +60,52 @@ function EmptyMessageState({ users = [], onSelectUser }) {
               </span>
             </div>
 
-            <div className="relative w-full sm:w-56">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search users..."
-                className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
-              />
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-56">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search users..."
+                  className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
+                />
+              </div>
+
+              {filteredUsers.length > 0 && (
+                <div className="hidden sm:flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Scroll left"
+                    onClick={() => scrollSideways(-1)}
+                    className="p-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900 shadow-sm transition"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Scroll right"
+                    onClick={() => scrollSideways(1)}
+                    className="p-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900 shadow-sm transition"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto pr-1 overscroll-contain">
+          <div
+            ref={scrollContainerRef}
+            className="w-full overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pb-3 overscroll-x-contain"
+          >
             {filteredUsers.length === 0 ? (
               <div className="flex items-center justify-center h-32 text-sm text-gray-400">
                 No users found.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-4">
+              <div className="grid grid-flow-col auto-cols-[148px] sm:auto-cols-[168px] gap-3 sm:gap-4 w-max py-1">
                 {filteredUsers.map((item) => {
                   const picUrl = typeof item.profilePic === "string" ? item.profilePic : item.profilePic?.url;
 
@@ -79,7 +113,7 @@ function EmptyMessageState({ users = [], onSelectUser }) {
                     <div
                       key={item._id}
                       onClick={() => onSelectUser?.(item._id)}
-                      className="group bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                      className="snap-start group bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                     >
                       <img
                         src={
