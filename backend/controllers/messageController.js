@@ -38,16 +38,17 @@ const getMessage = async (req, res) => {
       return res.status(404).json({ success: false, message: "Conversation not found" });
     }
 
-    await MessageModel.updateMany(
-      {
-        conversationId,
-        senderId: { $ne: userId },
-        isRead: false,
-      },
-      { $set: { isRead: true } },
-    );
-
-    const messages = await MessageModel.find({ conversationId }).sort({ createdAt: 1 });
+    const [, messages] = await Promise.all([
+      MessageModel.updateMany(
+        {
+          conversationId,
+          senderId: { $ne: userId },
+          isRead: false,
+        },
+        { $set: { isRead: true } },
+      ),
+      MessageModel.find({ conversationId }).sort({ createdAt: 1 }).lean(),
+    ]);
 
     res.status(200).json({ success: true, messages });
   } catch (error) {

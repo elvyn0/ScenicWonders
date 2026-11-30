@@ -24,6 +24,9 @@ const AppContextProvider = (props) => {
   const [postCache, setPostCache] = useState({});
   const [hotelCache, setHotelCache] = useState({});
   const [storyCache, setStoryCache] = useState({});
+  const [messageUsers, setMessageUsers] = useState([]);
+  const [unreadCountsMap, setUnreadCountsMap] = useState({});
+  const [messageCache, setMessageCache] = useState({});
 
   //  for Payment
   const currency = "₹";
@@ -60,6 +63,9 @@ const AppContextProvider = (props) => {
       if (response.data.success) {
         localStorage.removeItem("user");
         setUser(null);
+        setMessageUsers([]);
+        setUnreadCountsMap({});
+        setMessageCache({});
         window.location.href = "/";
         toast.success(response.data.message);
       }
@@ -93,6 +99,12 @@ const AppContextProvider = (props) => {
     setHotelCache,
     storyCache,
     setStoryCache,
+    messageUsers,
+    setMessageUsers,
+    unreadCountsMap,
+    setUnreadCountsMap,
+    messageCache,
+    setMessageCache,
   };
   return <AppContext.Provider value={value}>{props.children}</AppContext.Provider>;
 };

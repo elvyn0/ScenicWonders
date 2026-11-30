@@ -6,58 +6,86 @@ import assets from "../assets/assets";
 import { getOptimizedImageUrl } from "../utils/imageOptimizer";
 
 function Message() {
-  const { api, navigate, user, authLoading } = useContext(AppContext);
+  const {
+    api,
+    navigate,
+    user,
+    authLoading,
+    messageUsers,
+    setMessageUsers,
+    unreadCountsMap,
+    setUnreadCountsMap,
+  } = useContext(AppContext);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(messageUsers.length === 0);
   const [error, setError] = useState(null);
-  const [users, setUsers] = useState([]);
-  const [count, setCount] = useState({});
+  const [openingUserId, setOpeningUserId] = useState(null);
 
-  // To get Users ///
-  const fetchUsers = async () => {
+  // To get Users (Stale-While-Revalidate) ///
+  const fetchUsers = async (isBackground = false) => {
     try {
-      setLoading(true);
+      if (!isBackground) setLoading(true);
       setError(null);
 
       const response = await api.get("/api/user/users");
 
       if (response.data.success) {
-        setUsers(response.data.users);
+        setMessageUsers(response.data.users);
         setError(null);
       } else {
-        toast.error(response.data.Message);
-        setError("Failed to load data");
+        if (!isBackground) toast.error(response.data.Message || response.data.message);
+        if (messageUsers.length === 0) setError("Failed to load data");
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.messages || "Something went wrong");
-      setError("Server not responding...");
+      if (!isBackground && messageUsers.length === 0) {
+        toast.error(error.response?.data?.messages || error.response?.data?.message || "Something went wrong");
+        setError("Server not responding...");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  /// To get conversationId ///
+  /// Open existing conversation instantly or create a new one ///
+  const handleSelectUser = async (selectedUser) => {
+    if (!selectedUser?._id || openingUserId) return;
 
-  const fetchConversationId = async (receiverId) => {
+    if (selectedUser.conversationId) {
+      navigate(`/message/${selectedUser.conversationId}`, {
+        state: { receiver: selectedUser },
+      });
+      return;
+    }
+
     try {
-      const response = await api.post("/api/conversation", { receiverId });
+      setOpeningUserId(selectedUser._id);
+      const response = await api.post("/api/conversation", { receiverId: selectedUser._id });
 
       if (response.data.success) {
         const conversationId = response.data.conversationId;
+        const updatedUser = { ...selectedUser, conversationId };
 
-        navigate(`/message/${conversationId}`);
+        setMessageUsers((prev) =>
+          prev.map((item) => (item._id === selectedUser._id ? updatedUser : item)),
+        );
+
+        navigate(`/message/${conversationId}`, {
+          state: { receiver: updatedUser },
+        });
       } else {
         toast.error("Failed to create conversation");
       }
     } catch (error) {
       console.error(error);
       toast.error(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setOpeningUserId(null);
     }
   };
 
   // Message count
-  const unreadMessageCount = async () => {
+  const unreadMessageCount = async (isBackground = false) => {
     try {
       const response = await api.get("/api/messages/count");
 
@@ -67,37 +95,37 @@ function Message() {
         response.data.unreadCounts.forEach((item) => {
           map[item._id] = item.count;
         });
-        setCount(map);
-      } else {
+        setUnreadCountsMap(map);
+      } else if (!isBackground) {
         toast.error(response.data.message);
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.message || "Something went wrong");
+      if (!isBackground) {
+        toast.error(error.response?.data?.message || "Something went wrong");
+      }
     }
   };
 
   useEffect(() => {
     if (!authLoading && user) {
-      fetchUsers();
-      unreadMessageCount();
+      const hasCached = messageUsers.length > 0;
+      Promise.all([fetchUsers(hasCached), unreadMessageCount(hasCached)]);
+    } else if (!authLoading && !user) {
+      setLoading(false);
     }
   }, [authLoading, user]);
 
-  // Handling Loading state //
-  if (loading)
+  // Handling error state when no cached data exists //
+  if (error && messageUsers.length === 0)
     return (
-      <div className="text-center">
-        <p className="text-blue-600 font-bold text-sm">Loading Data...</p>
-      </div>
-    );
-  // Handling error state //
-  if (error)
-    return (
-      <div className="text-center text-lg text-red-600 font-bold">
+      <div className="text-center text-lg text-red-600 font-bold py-16">
         <p>{error}</p>
       </div>
     );
+
+  const users = messageUsers;
+  const count = unreadCountsMap;
 
   const conversationUsers = users
     .filter((item) => item.conversationId && item.hasMessages)
@@ -119,7 +147,19 @@ function Message() {
 
         {/* Conversation List */}
         <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5 overscroll-contain">
-          {conversationUsers.length === 0 ? (
+          {loading && users.length === 0 ? (
+            <div className="space-y-2.5 animate-pulse">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <div key={idx} className="flex items-center gap-3 p-2.5 rounded-xl">
+                  <div className="w-11 h-11 rounded-full bg-gray-200 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-24 bg-gray-200 rounded" />
+                    <div className="h-3 w-36 bg-gray-100 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : conversationUsers.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-8 px-4 text-gray-400">
               <p className="text-sm font-medium text-gray-500 mb-1">No conversations yet</p>
               <p className="text-xs text-gray-400 mb-0">Select a user from the grid to start messaging.</p>
@@ -132,7 +172,7 @@ function Message() {
               return (
                 <div
                   key={item._id}
-                  onClick={() => fetchConversationId(item._id)}
+                  onClick={() => handleSelectUser(item)}
                   className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-blue-50/70 transition-all duration-200 cursor-pointer group"
                 >
                   <img
@@ -169,7 +209,12 @@ function Message() {
 
       {/* Right Area - Empty State & Scrollable Users Grid */}
       <div className="flex-1 min-w-0 h-full overflow-hidden">
-        <MessageRoom users={users} onSelectUser={fetchConversationId} />
+        <MessageRoom
+          users={users}
+          usersLoading={loading && users.length === 0}
+          openingUserId={openingUserId}
+          onSelectUser={handleSelectUser}
+        />
       </div>
     </div>
   );

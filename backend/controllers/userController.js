@@ -140,14 +140,19 @@ const getMe = async (req, res) => {
 // To get all Users
 const getUsersList = async (req, res) => {
   try {
-    const users = await User.find({
-      role: "user",
-      _id: { $ne: req.user.id },
-    }).select("profilePic name");
-
-    const conversations = await ConversationModel.find({
-      members: req.user.id,
-    }).sort({ updatedAt: -1 });
+    const [users, conversations] = await Promise.all([
+      User.find({
+        role: "user",
+        _id: { $ne: req.user.id },
+      })
+        .select("profilePic name")
+        .lean(),
+      ConversationModel.find({
+        members: req.user.id,
+      })
+        .sort({ updatedAt: -1 })
+        .lean(),
+    ]);
 
     const conversationIds = conversations.map((conv) => conv._id);
 
@@ -174,7 +179,7 @@ const getUsersList = async (req, res) => {
       const stat = conversation ? statsByConvId.get(conversation._id.toString()) : null;
 
       return {
-        ...user.toObject(),
+        ...user,
         conversationId: conversation?._id || null,
         hasMessages: Boolean(stat),
         lastMessage: stat?.lastMessage || null,

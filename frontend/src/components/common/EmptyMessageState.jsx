@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import assets from "../../assets/assets";
 import { getOptimizedImageUrl } from "../../utils/imageOptimizer";
 
-function EmptyMessageState({ users = [], onSelectUser }) {
+function EmptyMessageState({ users = [], usersLoading = false, openingUserId = null, onSelectUser }) {
   const { user } = useContext(AppContext);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
@@ -100,7 +100,20 @@ function EmptyMessageState({ users = [], onSelectUser }) {
             ref={scrollContainerRef}
             className="w-full overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pb-3 overscroll-x-contain"
           >
-            {filteredUsers.length === 0 ? (
+            {usersLoading ? (
+              <div className="grid grid-flow-col auto-cols-[148px] sm:auto-cols-[168px] gap-3 sm:gap-4 w-max py-1 animate-pulse">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm"
+                  >
+                    <div className="w-16 h-16 rounded-full bg-gray-200" />
+                    <div className="mt-3 h-4 w-24 bg-gray-200 rounded mb-2" />
+                    <div className="h-6 w-20 bg-gray-100 rounded-full" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredUsers.length === 0 ? (
               <div className="flex items-center justify-center h-32 text-sm text-gray-400">
                 No users found.
               </div>
@@ -108,12 +121,15 @@ function EmptyMessageState({ users = [], onSelectUser }) {
               <div className="grid grid-flow-col auto-cols-[148px] sm:auto-cols-[168px] gap-3 sm:gap-4 w-max py-1">
                 {filteredUsers.map((item) => {
                   const picUrl = typeof item.profilePic === "string" ? item.profilePic : item.profilePic?.url;
+                  const isOpening = openingUserId === item._id;
 
                   return (
                     <div
                       key={item._id}
-                      onClick={() => onSelectUser?.(item._id)}
-                      className="snap-start group bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                      onClick={() => onSelectUser?.(item)}
+                      className={`snap-start group bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer ${
+                        isOpening ? "opacity-70 pointer-events-none" : ""
+                      }`}
                     >
                       <img
                         src={
@@ -141,7 +157,7 @@ function EmptyMessageState({ users = [], onSelectUser }) {
                             : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
                         }`}
                       >
-                        {item.hasMessages ? "Continue chat" : "Message"}
+                        {isOpening ? "Opening..." : item.hasMessages ? "Continue chat" : "Message"}
                       </span>
                     </div>
                   );
