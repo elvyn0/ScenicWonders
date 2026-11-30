@@ -1,30 +1,122 @@
-import { MessageCircleMore } from "lucide-react";
-import { useContext } from "react";
+import { MessageCircleMore, Search } from "lucide-react";
+import { useContext, useRef, useState } from "react";
 import { AppContext } from "../../context/AppContext";
 import { toast } from "react-hot-toast";
+import assets from "../../assets/assets";
+import { getOptimizedImageUrl } from "../../utils/imageOptimizer";
 
-function EmptyMessageState() {
+function EmptyMessageState({ users = [], onSelectUser }) {
   const { user } = useContext(AppContext);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef(null);
+
+  const filteredUsers = users.filter((item) =>
+    item.name?.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
+
   return (
-    <div className="flex h-screen items-center justify-center text-sm">
-      <div className="text-center max-w-sm px-6">
-        <div className="w-10 md:w-20 h-10 md:h-20 mx-auto mb-3 rounded-full border border-gray-300 flex items-center justify-center">
-          <MessageCircleMore className="w-5 md:w-10 h-10 text-gray-400" />
+    <div className="flex flex-col w-full h-full bg-gradient-to-b from-white via-gray-50/70 to-gray-100/60 overflow-hidden">
+      {/* Intro Header */}
+      <div className="flex flex-col items-center justify-center text-center px-6 pt-8 pb-5 shrink-0">
+        <div className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shadow-sm">
+          <MessageCircleMore className="w-6 h-6 md:w-8 md:h-8 text-blue-600" />
         </div>
 
-        <h2 className="text-sm  md:text-xl font-semibold text-gray-800">Your messages</h2>
+        <h2 className="text-base md:text-xl font-semibold text-gray-800 mb-0">Your messages</h2>
 
-        <p className="text-gray-500 mt-2 mb-6">Select a conversation to start chatting.</p>
+        <p className="text-gray-500 text-sm mt-1.5 mb-4">Select a conversation to start chatting.</p>
 
         <button
           onClick={() => {
-            !user ? toast.error("Please login first") : toast("Select a conversation to begin 🫰");
+            if (!user) {
+              toast.error("Please login first");
+            } else {
+              searchInputRef.current?.focus();
+              toast("Pick a user below to start chatting 🫰");
+            }
           }}
-          className=" bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-5 py-2 rounded-xl font-medium shadow-sm transition-all duration-200 hover:shadow active:scale-95"
         >
           Start Chat
         </button>
       </div>
+
+      {/* Scrollable Users Grid */}
+      {user && (
+        <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-4 md:px-8 pb-6 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 shrink-0">
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-semibold text-gray-700 mb-0">Discover Travelers</p>
+              <span className="text-xs font-medium bg-gray-200/80 text-gray-600 px-2 py-0.5 rounded-full">
+                {filteredUsers.length}
+              </span>
+            </div>
+
+            <div className="relative w-full sm:w-56">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search users..."
+                className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
+              />
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto pr-1 overscroll-contain">
+            {filteredUsers.length === 0 ? (
+              <div className="flex items-center justify-center h-32 text-sm text-gray-400">
+                No users found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-4">
+                {filteredUsers.map((item) => {
+                  const picUrl = typeof item.profilePic === "string" ? item.profilePic : item.profilePic?.url;
+
+                  return (
+                    <div
+                      key={item._id}
+                      onClick={() => onSelectUser?.(item._id)}
+                      className="group bg-white border border-gray-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                    >
+                      <img
+                        src={
+                          getOptimizedImageUrl(picUrl, { width: 120, height: 120, crop: "fill" }) ||
+                          assets.profile_icon
+                        }
+                        alt={item.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = assets.profile_icon;
+                        }}
+                        className="w-16 h-16 rounded-full object-cover bg-gray-100 ring-2 ring-gray-100 group-hover:ring-blue-400 transition-all duration-200"
+                      />
+
+                      <p className="mt-3 font-semibold text-sm text-gray-800 truncate w-full mb-1 group-hover:text-blue-700 transition-colors">
+                        {item.name}
+                      </p>
+
+                      <span
+                        className={`text-xs font-medium px-3 py-1 rounded-full transition-colors ${
+                          item.hasMessages
+                            ? "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100"
+                            : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+                        }`}
+                      >
+                        {item.hasMessages ? "Continue chat" : "Message"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

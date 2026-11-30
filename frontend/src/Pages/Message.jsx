@@ -99,53 +99,77 @@ function Message() {
       </div>
     );
 
-  return (
-    <div className=" flex flex-row w-full min-h-screen bg-gray-100">
-      {/* Left Sidebar */}
+  const conversationUsers = users
+    .filter((item) => item.conversationId && item.hasMessages)
+    .sort((a, b) => new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0));
 
-      <div className=" border-r border-gray-200 bg-white flex flex-col">
+  return (
+    <div className="flex flex-col md:flex-row w-full h-[calc(100vh-4rem)] md:h-screen bg-gray-50 overflow-hidden">
+      {/* Left Sidebar - Active Conversations Only */}
+      <div className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-gray-200 bg-white flex flex-col max-h-[36vh] md:max-h-full shrink-0">
         {/* Header */}
-        <div className="px-1 pt-3 pb-1 border-b border-gray-200">
-          <h1 className="text-2xl font-bold text-blue-600">Messages</h1>
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h1 className="text-xl font-bold text-blue-600 mb-0">Messages</h1>
+          {conversationUsers.length > 0 && (
+            <span className="text-xs font-semibold bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-full">
+              {conversationUsers.length}
+            </span>
+          )}
         </div>
 
         {/* Conversation List */}
-        <div className="md:min-w-[250px] overflow-y-auto px-3 pt-3 pb-2 border-b-2 space-y-2 cursor-pointer overscroll-contain">
-          <div>
-            {users.map((item) => {
+        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5 overscroll-contain">
+          {conversationUsers.length === 0 ? (
+            <div className="flex flex-col items-center justify-center text-center py-8 px-4 text-gray-400">
+              <p className="text-sm font-medium text-gray-500 mb-1">No conversations yet</p>
+              <p className="text-xs text-gray-400 mb-0">Select a user from the grid to start messaging.</p>
+            </div>
+          ) : (
+            conversationUsers.map((item) => {
               const userConId = item.conversationId;
+              const picUrl = typeof item.profilePic === "string" ? item.profilePic : item.profilePic?.url;
 
               return (
-                <div key={item._id} onClick={() => fetchConversationId(item._id)}>
-                  <div className="flex gap-3 items-center mb-3 hover:bg-gray-100 p-2 rounded-sm">
-                    <img
-                      src={
-                        getOptimizedImageUrl(
-                          typeof item.profilePic === "string" ? item.profilePic : item.profilePic?.url,
-                          { width: 80, height: 80, crop: "fill" }
-                        ) || assets.profile_icon
-                      }
-                      alt={item.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-10 h-10 rounded-full object-cover bg-gray-200"
-                    />
-                    <p className="text-gray-600 font-semibold">{item.name}</p>
-
-                    {count?.[userConId] > 0 && (
-                      <span className="bg-red-600 text-sm px-1 ml-10 text-white rounded-full">{count[userConId]}</span>
+                <div
+                  key={item._id}
+                  onClick={() => fetchConversationId(item._id)}
+                  className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-blue-50/70 transition-all duration-200 cursor-pointer group"
+                >
+                  <img
+                    src={getOptimizedImageUrl(picUrl, { width: 80, height: 80, crop: "fill" }) || assets.profile_icon}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = assets.profile_icon;
+                    }}
+                    className="w-11 h-11 rounded-full object-cover bg-gray-100 border border-gray-200 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-gray-800 font-semibold text-sm truncate mb-0 group-hover:text-blue-700 transition-colors">
+                      {item.name}
+                    </p>
+                    {item.lastMessage && (
+                      <p className="text-xs text-gray-500 truncate mb-0 mt-0.5">{item.lastMessage}</p>
                     )}
                   </div>
+
+                  {count?.[userConId] > 0 && (
+                    <span className="bg-red-600 text-xs font-semibold min-w-[20px] h-5 px-1.5 text-white rounded-full flex items-center justify-center shrink-0">
+                      {count[userConId]}
+                    </span>
+                  )}
                 </div>
               );
-            })}
-          </div>
+            })
+          )}
         </div>
       </div>
 
-      {/*  Chat Area */}
-      <div className="flex-1 flex items-center justify-center">
-        <MessageRoom />
+      {/* Right Area - Empty State & Scrollable Users Grid */}
+      <div className="flex-1 min-w-0 h-full overflow-hidden">
+        <MessageRoom users={users} onSelectUser={fetchConversationId} />
       </div>
     </div>
   );

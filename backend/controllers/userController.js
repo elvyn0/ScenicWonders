@@ -4,6 +4,7 @@ const fs = require("fs").promises;
 const validator = require("validator");
 const User = require("../models/userModel");
 const ConversationModel = require("../models/Conversation");
+const MessageModel = require("../models/MessageModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const Post = require("../models/postModel");
@@ -51,9 +52,11 @@ const registerUser = async (req, res) => {
     const user = await newUser.save();
 
     const userData = {
+      _id: user._id,
       id: user._id,
       name: user.name,
       email: user.email,
+      profilePic: user.profilePic,
     };
 
     // Creating token
@@ -91,9 +94,11 @@ const userLogin = async (req, res) => {
     }
 
     const userData = {
+      _id: user._id,
       id: user._id,
       name: user.name,
       email: user.email,
+      profilePic: user.profilePic,
     };
 
     // Token generating
@@ -144,14 +149,36 @@ const getUsersList = async (req, res) => {
       members: req.user.id,
     }).sort({ updatedAt: -1 });
 
+    const conversationIds = conversations.map((conv) => conv._id);
+
+    const messageStats = conversationIds.length
+      ? await MessageModel.aggregate([
+          { $match: { conversationId: { $in: conversationIds } } },
+          { $sort: { createdAt: -1 } },
+          {
+            $group: {
+              _id: "$conversationId",
+              lastMessage: { $first: "$text" },
+              lastMessageAt: { $first: "$createdAt" },
+            },
+          },
+        ])
+      : [];
+
+    const statsByConvId = new Map(messageStats.map((stat) => [stat._id.toString(), stat]));
+
     const usersWithConv = users.map((user) => {
       const conversation = conversations.find((conv) =>
         conv.members.some((member) => member.toString() === user._id.toString()),
       );
+      const stat = conversation ? statsByConvId.get(conversation._id.toString()) : null;
 
       return {
         ...user.toObject(),
         conversationId: conversation?._id || null,
+        hasMessages: Boolean(stat),
+        lastMessage: stat?.lastMessage || null,
+        lastMessageAt: stat?.lastMessageAt || null,
       };
     });
 

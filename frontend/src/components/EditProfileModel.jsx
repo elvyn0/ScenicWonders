@@ -4,7 +4,7 @@ import { AppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 
 function EditProfileModel({ setShowEdit, profile, setProfile }) {
-  const { api } = useContext(AppContext);
+  const { api, setUser } = useContext(AppContext);
   const [profilePic, setProfilePic] = useState(null);
   const [name, setName] = useState("");
   const [updating, setUpdating] = useState(false);
@@ -26,6 +26,7 @@ function EditProfileModel({ setShowEdit, profile, setProfile }) {
 
       if (response.data.success) {
         setProfile(response.data.updatedUser);
+        setUser(response.data.updatedUser);
         toast.success("Profile Updated");
         setName("");
         setProfilePic(null);

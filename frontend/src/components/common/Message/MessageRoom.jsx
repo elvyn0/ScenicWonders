@@ -7,7 +7,7 @@ import { useRef } from "react";
 import EmptyMessageState from "../EmptyMessageState";
 import assets from "../../../assets/assets";
 import { getOptimizedImageUrl } from "../../../utils/imageOptimizer";
-function MessageRoom() {
+function MessageRoom({ users = [], onSelectUser }) {
   const { conversationId } = useParams();
   const { api, socket, user } = useContext(AppContext);
   const [loading, setLoading] = useState(false);
@@ -15,7 +15,7 @@ function MessageRoom() {
   const [message, setMessage] = useState([]);
   const [conversation, setConversation] = useState(null);
 
-  const userId = user?._id;
+  const userId = user?._id || user?.id;
 
   // Fetching  Conversation
   const fetchConversation = async () => {
@@ -123,9 +123,9 @@ function MessageRoom() {
     );
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className={`flex flex-col w-full ${conversationId ? "h-[calc(100vh-4rem)] md:h-screen" : "h-full"}`}>
       {!conversationId ? (
-        <EmptyMessageState />
+        <EmptyMessageState users={users} onSelectUser={onSelectUser} />
       ) : (
         <>
           {/* Header */}
