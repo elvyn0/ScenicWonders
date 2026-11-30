@@ -22,7 +22,7 @@ function AiBot({ message, input, setInput, sendMessage, loading, aiOpen, setAiOp
         <div
           className="
   fixed 
-  bottom-20 right-3 left-3   /* clear mobile bottom bar */
+  bottom-4 right-2 left-2   /* full width control on mobile */
   sm:bottom-20 sm:right-5 sm:left-auto
   w-auto sm:w-80 
   h-[60vh] sm:h-[70vh] 

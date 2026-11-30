@@ -100,30 +100,4 @@ const getUnreadCount = async (req, res) => {
   }
 };
 
-// Mark messages in a conversation as read
-const markConversationRead = async (req, res) => {
-  try {
-    const { conversationId } = req.params;
-    const userId = req.user.id;
-
-    if (!conversationId) {
-      return res.status(400).json({ success: false, message: "conversationId is required" });
-    }
-
-    await MessageModel.updateMany(
-      {
-        conversationId,
-        senderId: { $ne: userId },
-        isRead: false,
-      },
-      { $set: { isRead: true } },
-    );
-
-    res.status(200).json({ success: true });
-  } catch (error) {
-    console.error("Mark Read Error:", error);
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-module.exports = { createMessage, getMessage, getUnreadCount, markConversationRead };
+module.exports = { createMessage, getMessage, getUnreadCount };

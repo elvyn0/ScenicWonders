@@ -23,16 +23,16 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
   };
 
   return (
-    <div className="flex flex-col w-full h-full bg-gradient-to-b from-white via-gray-50/70 to-gray-100/60 overflow-y-auto md:overflow-hidden">
+    <div className="flex flex-col w-full h-full bg-gradient-to-b from-white via-gray-50/70 to-gray-100/60 overflow-hidden">
       {/* Intro Header */}
-      <div className="flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-5 pb-3 sm:pt-8 sm:pb-5 shrink-0">
-        <div className="w-11 h-11 md:w-16 md:h-16 mx-auto mb-2.5 sm:mb-3 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shadow-sm">
-          <MessageCircleMore className="w-5 h-5 md:w-8 md:h-8 text-blue-600" />
+      <div className="flex flex-col items-center justify-center text-center px-6 pt-8 pb-5 shrink-0">
+        <div className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shadow-sm">
+          <MessageCircleMore className="w-6 h-6 md:w-8 md:h-8 text-blue-600" />
         </div>
 
         <h2 className="text-base md:text-xl font-semibold text-gray-800 mb-0">Your messages</h2>
 
-        <p className="text-gray-500 text-xs sm:text-sm mt-1 mb-3 sm:mb-4">Select a conversation to start chatting.</p>
+        <p className="text-gray-500 text-sm mt-1.5 mb-4">Select a conversation to start chatting.</p>
 
         <button
           onClick={() => {
