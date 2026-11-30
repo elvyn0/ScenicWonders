@@ -87,8 +87,8 @@ function HotelsAndBookingbar() {
     );
 
   return (
-    <div className="flex flex-col gap-5 p-3 items-center justify-center">
-      <div>
+    <div className="flex flex-col gap-5 p-3 sm:p-4 w-full max-w-7xl mx-auto">
+      <div className="w-full">
         <BookingBar
           setShowSuggestions={setShowSuggestions}
           handleSearch={handleSearch}
@@ -98,7 +98,7 @@ function HotelsAndBookingbar() {
         />
       </div>
 
-      <div>
+      <div className="w-full">
         <Hotels
           fetchHotelLists={fetchHotelLists}
           loading={loading}

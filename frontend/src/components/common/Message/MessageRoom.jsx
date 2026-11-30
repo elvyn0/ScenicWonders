@@ -11,7 +11,8 @@ import { getOptimizedImageUrl } from "../../../utils/imageOptimizer";
 function MessageRoom({ users = [], usersLoading = false, openingUserId = null, onSelectUser }) {
   const { conversationId } = useParams();
   const location = useLocation();
-  const { api, socket, user, messageCache, setMessageCache, setUnreadCountsMap } = useContext(AppContext);
+  const { api, socket, user, messageCache, setMessageCache, setUnreadCountsMap, refreshUnreadCount } =
+    useContext(AppContext);
 
   const cachedConversation = conversationId ? messageCache?.[conversationId] : null;
   const initialReceiver = location.state?.receiver || cachedConversation?.receiver || null;
@@ -96,6 +97,7 @@ function MessageRoom({ users = [], usersLoading = false, openingUserId = null, o
               messages: freshMessages,
             },
           }));
+          refreshUnreadCount();
         } else if (!hasCachedMessages) {
           toast.error(msgRes?.data?.message || "Failed to load messages");
           setError("Failed to load data");
@@ -156,6 +158,13 @@ function MessageRoom({ users = [], usersLoading = false, openingUserId = null, o
         }
         return next;
       });
+
+      if (conversationId && newMessage.senderId?.toString() !== userId?.toString()) {
+        api
+          .patch(`/api/messages/read/${conversationId}`)
+          .then(() => refreshUnreadCount())
+          .catch((err) => console.error(err));
+      }
     };
 
     socket.on("receiveMessage", handler);
@@ -163,7 +172,7 @@ function MessageRoom({ users = [], usersLoading = false, openingUserId = null, o
     return () => {
       socket.off("receiveMessage", handler);
     };
-  }, [socket, conversationId, receiver]);
+  }, [socket, conversationId, receiver, userId]);
 
   const handleOptimisticSend = (tempMsg) => {
     setMessage((prev) => [...prev, tempMsg]);
@@ -197,7 +206,11 @@ function MessageRoom({ users = [], usersLoading = false, openingUserId = null, o
     typeof receiver?.profilePic === "string" ? receiver.profilePic : receiver?.profilePic?.url;
 
   return (
-    <div className={`flex flex-col w-full ${conversationId ? "h-[calc(100vh-4rem)] md:h-screen" : "h-full"}`}>
+    <div
+      className={`flex flex-col w-full min-w-0 ${
+        conversationId ? "h-[calc(100dvh-4rem)] md:h-dvh" : "flex-1 md:h-full"
+      }`}
+    >
       {!conversationId ? (
         <EmptyMessageState
           users={users}
