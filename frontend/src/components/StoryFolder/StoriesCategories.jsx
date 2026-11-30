@@ -48,44 +48,60 @@ function StoriesCategories() {
     );
 
   return (
-    <div className="mt-5">
+    <div>
       {/* Header */}
-      <div className="mb-5">
-        <h1 className="font-extrabold text-lg md:text-5xl tracking-tight text-red-600">Stories :</h1>
-        <p className="text-gray-500">Real thoughts. Real people.</p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-red-600 mb-1">
+            Community Journals
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mb-0">Stories</h2>
+          <p className="text-sm text-gray-500 mt-1 mb-0">Real thoughts. Real people.</p>
+        </div>
+
+        <Link
+          to="/stories"
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-gray-900 bg-white border border-gray-200 px-4 py-2 rounded-full shadow-sm hover:shadow transition no-underline"
+        >
+          <span>See all stories</span>
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       {/* Stories Grid */}
       {loading && storiesList.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-full bg-gray-200" />
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="h-4 w-24 bg-gray-200 rounded" />
-                  <div className="h-3 w-16 bg-gray-200 rounded" />
+                  <div className="h-3 w-16 bg-gray-100 rounded" />
                 </div>
               </div>
               <div className="h-5 bg-gray-200 rounded w-3/4 mb-3" />
               <div className="space-y-2">
-                <div className="h-3 bg-gray-200 rounded w-full" />
-                <div className="h-3 bg-gray-200 rounded w-5/6" />
-                <div className="h-3 bg-gray-200 rounded w-4/6" />
+                <div className="h-3 bg-gray-100 rounded w-full" />
+                <div className="h-3 bg-gray-100 rounded w-5/6" />
+                <div className="h-3 bg-gray-100 rounded w-4/6" />
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {storiesList.slice(0, 6).map((item) => (
             <div
               key={item._id}
-              className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition"
+              className="group bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
             >
-              {/* User */}
-              <Link to={`/profile/${item.user?._id}`} className="no-underline text-black cursor-pointer">
-                <div className="flex items-center gap-3 mb-4">
+              <div>
+                {/* User */}
+                <Link
+                  to={`/profile/${item.user?._id}`}
+                  className="no-underline text-black inline-flex items-center gap-3 mb-4"
+                >
                   <img
                     src={
                       getOptimizedImageUrl(item.user?.profilePic?.url, { width: 80, height: 80, crop: "fill" }) ||
@@ -94,21 +110,40 @@ function StoriesCategories() {
                     alt={item.user?.name || "User"}
                     loading="lazy"
                     decoding="async"
-                    className="w-10 h-10 rounded-full object-cover bg-gray-200"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = assets.profile_icon;
+                    }}
+                    className="w-10 h-10 rounded-full object-cover bg-gray-100 ring-1 ring-gray-200 shrink-0"
                   />
-                  <div>
-                    <p className="font-semibold text-gray-800">{item.user?.name || "Unknown"}</p>
-                    <p className="text-xs text-gray-400">{new Date(item.createdAt).toLocaleDateString()}</p>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-gray-900 truncate mb-0">
+                      {item.user?.name || "Unknown"}
+                    </p>
+                    <p className="text-xs text-gray-400 mb-0">
+                      {new Date(item.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
-                </div>
-              </Link>
+                </Link>
 
-              <NavLink to={`/story/${item._id}`} state={{ story: item }} className={"no-underline"}>
-                {/* Title */}
-                <h2 className="font-bold text-lg text-gray-900 mb-2 line-clamp-1">{item.title}</h2>
+                <NavLink to={`/story/${item._id}`} state={{ story: item }} className="no-underline block">
+                  {/* Title */}
+                  <h3 className="font-bold text-base sm:text-lg text-gray-900 mb-2 line-clamp-1 group-hover:text-red-600 transition-colors">
+                    {item.title}
+                  </h3>
 
-                {/* Content */}
-                <p className="text-gray-600 text-sm leading-relaxed line-clamp-4">{item.content}</p>
+                  {/* Content */}
+                  <p className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-0">{item.content}</p>
+                </NavLink>
+              </div>
+
+              <NavLink
+                to={`/story/${item._id}`}
+                state={{ story: item }}
+                className="no-underline mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-gray-500 group-hover:text-red-600 inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Read story</span>
+                <span aria-hidden="true">→</span>
               </NavLink>
             </div>
           ))}
@@ -116,12 +151,13 @@ function StoriesCategories() {
       )}
 
       {/* See More */}
-      <div className="text-center mt-16">
+      <div className="text-center mt-8">
         <Link
           to="/stories"
-          className="inline-block font-semibold bg-gray-300 text-black rounded-xl px-8 py-3 hover:bg-gray-400 transition-all duration-300 no-underline"
+          className="inline-flex items-center gap-2 font-semibold text-sm bg-gray-900 hover:bg-gray-800 text-white rounded-full px-7 py-2.5 shadow-sm hover:shadow transition-all duration-200 no-underline active:scale-95"
         >
-          See more
+          <span>See more stories</span>
+          <span aria-hidden="true">→</span>
         </Link>
       </div>
     </div>
