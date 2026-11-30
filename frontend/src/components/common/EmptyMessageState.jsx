@@ -11,7 +11,10 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
   const searchInputRef = useRef(null);
   const scrollContainerRef = useRef(null);
 
-  const filteredUsers = users.filter((item) =>
+  const hasConversations = users.some((item) => item.conversationId && item.hasMessages);
+  const availableUsers = users.filter((item) => !(item.conversationId && item.hasMessages));
+
+  const filteredUsers = availableUsers.filter((item) =>
     item.name?.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
 
@@ -25,7 +28,11 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
   return (
     <div className="flex flex-col w-full flex-1 min-w-0 md:h-full bg-gradient-to-b from-white via-gray-50/70 to-gray-100/60 md:overflow-hidden">
       {/* Intro Header */}
-      <div className="flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-5 pb-4 sm:pt-8 sm:pb-5 shrink-0">
+      <div
+        className={`${
+          hasConversations ? "hidden md:flex" : "flex"
+        } flex-col items-center justify-center text-center px-4 sm:px-6 pt-5 pb-4 sm:pt-8 sm:pb-5 shrink-0`}
+      >
         <div className="w-11 h-11 md:w-16 md:h-16 mx-auto mb-2.5 sm:mb-3 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shadow-sm">
           <MessageCircleMore className="w-5 h-5 md:w-8 md:h-8 text-blue-600" />
         </div>
@@ -51,7 +58,11 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
 
       {/* Scrollable Users Grid */}
       {user && (
-        <div className="w-full max-w-5xl mx-auto px-4 md:px-8 pb-6 flex flex-col min-w-0">
+        <div
+          className={`w-full max-w-5xl mx-auto px-4 md:px-8 pb-6 flex flex-col min-w-0 ${
+            hasConversations ? "pt-4 md:pt-0" : ""
+          }`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -137,8 +148,10 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
                 ))}
               </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="flex items-center justify-center h-32 text-sm text-gray-400">
-                No users found.
+              <div className="flex items-center justify-center h-32 text-sm text-gray-400 text-center px-4">
+                {availableUsers.length === 0
+                  ? "All users are already in your conversations."
+                  : "No users found."}
               </div>
             ) : (
               <div className="flex flex-nowrap gap-3 sm:gap-4 w-max py-1">
@@ -173,14 +186,8 @@ function EmptyMessageState({ users = [], usersLoading = false, openingUserId = n
                         {item.name}
                       </p>
 
-                      <span
-                        className={`text-xs font-medium px-3 py-1 rounded-full transition-colors ${
-                          item.hasMessages
-                            ? "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100"
-                            : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
-                        }`}
-                      >
-                        {isOpening ? "Opening..." : item.hasMessages ? "Continue chat" : "Message"}
+                      <span className="text-xs font-medium px-3 py-1 rounded-full transition-colors bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white">
+                        {isOpening ? "Opening..." : "Message"}
                       </span>
                     </div>
                   );
