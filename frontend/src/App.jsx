@@ -31,14 +31,13 @@ import NotFound from "./Pages/NotFound";
 // Layout with sibeBar
 const LayoutWithSidebar = () => {
   return (
-    <div className=" flex">
+    <div className="flex min-h-screen w-full overflow-x-hidden">
       {/* sidebar */}
-      <div className="md:w-16 ">
+      <div className="md:w-16 shrink-0">
         <SideBar />
       </div>
       {/* main content */}
-      <div className="flex-1 pb-16 md:pb-0">
-        {/* */}
+      <div className="flex-1 min-w-0 w-full pb-16 md:pb-0">
         <Outlet />
       </div>
     </div>

@@ -14,7 +14,7 @@ function Message() {
     messageUsers,
     setMessageUsers,
     unreadCountsMap,
-    setUnreadCountsMap,
+    refreshUnreadCount,
   } = useContext(AppContext);
 
   const [loading, setLoading] = useState(messageUsers.length === 0);
@@ -84,33 +84,10 @@ function Message() {
     }
   };
 
-  // Message count
-  const unreadMessageCount = async (isBackground = false) => {
-    try {
-      const response = await api.get("/api/messages/count");
-
-      if (response.data.success) {
-        const map = {};
-
-        response.data.unreadCounts.forEach((item) => {
-          map[item._id] = item.count;
-        });
-        setUnreadCountsMap(map);
-      } else if (!isBackground) {
-        toast.error(response.data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      if (!isBackground) {
-        toast.error(error.response?.data?.message || "Something went wrong");
-      }
-    }
-  };
-
   useEffect(() => {
     if (!authLoading && user) {
       const hasCached = messageUsers.length > 0;
-      Promise.all([fetchUsers(hasCached), unreadMessageCount(hasCached)]);
+      Promise.all([fetchUsers(hasCached), refreshUnreadCount()]);
     } else if (!authLoading && !user) {
       setLoading(false);
     }
@@ -132,12 +109,12 @@ function Message() {
     .sort((a, b) => new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0));
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-[calc(100vh-4rem)] md:h-screen bg-gray-50 overflow-hidden">
+    <div className="flex flex-col md:flex-row w-full h-[calc(100dvh-4rem)] md:h-dvh bg-gray-50 overflow-hidden">
       {/* Left Sidebar - Active Conversations Only */}
-      <div className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-gray-200 bg-white flex flex-col max-h-[36vh] md:max-h-full shrink-0">
+      <div className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-gray-200 bg-white flex flex-col max-h-[30vh] md:max-h-full shrink-0">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-blue-600 mb-0">Messages</h1>
+        <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 flex items-center justify-between">
+          <h1 className="text-lg sm:text-xl font-bold text-blue-600 mb-0">Messages</h1>
           {conversationUsers.length > 0 && (
             <span className="text-xs font-semibold bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-full">
               {conversationUsers.length}
@@ -146,7 +123,7 @@ function Message() {
         </div>
 
         {/* Conversation List */}
-        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5 overscroll-contain">
+        <div className="flex-1 overflow-y-auto px-3 py-2.5 sm:py-3 space-y-1.5 overscroll-contain">
           {loading && users.length === 0 ? (
             <div className="space-y-2.5 animate-pulse">
               {Array.from({ length: 5 }).map((_, idx) => (
@@ -160,9 +137,9 @@ function Message() {
               ))}
             </div>
           ) : conversationUsers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center text-center py-8 px-4 text-gray-400">
-              <p className="text-sm font-medium text-gray-500 mb-1">No conversations yet</p>
-              <p className="text-xs text-gray-400 mb-0">Select a user from the grid to start messaging.</p>
+            <div className="flex flex-col items-center justify-center text-center py-4 md:py-8 px-4 text-gray-400">
+              <p className="text-sm font-medium text-gray-500 mb-0.5">No conversations yet</p>
+              <p className="text-xs text-gray-400 mb-0">Select a user below to start messaging.</p>
             </div>
           ) : (
             conversationUsers.map((item) => {
