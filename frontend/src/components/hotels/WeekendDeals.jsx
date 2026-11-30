@@ -42,8 +42,8 @@ function WeekendDeals() {
   // Handling error state when no data exists //
   if (error && hotelsList.length === 0)
     return (
-      <div className="text-center text-sm text-red-600 font-bold">
-        <p>{error}</p>
+      <div className="text-center text-sm text-red-600 font-semibold py-12 px-4">
+        <p className="mb-0">{error}</p>
       </div>
     );
 
@@ -51,38 +51,48 @@ function WeekendDeals() {
   const weekendDeals = hotelsList.filter((item) => item.weekendDeals === true).slice(0, 4);
 
   return (
-    <div className="bg-gray-200 py-10 px-6 mb-5">
+    <section className="bg-gray-50/90 border-t border-gray-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex  items-center justify-between mb-8">
-          <h2 className="text-3xl font-semibold text-gray-900">Weekend Deals</h2>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-red-600 mb-1">
+              Handpicked Stays
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mb-0">
+              Weekend Deals
+            </h2>
+          </div>
 
           <Link
             to="/hotels-bookings"
-            className="text-lg font-medium text-gray-600 hover:text-black transition no-underline"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-gray-900 bg-white border border-gray-200 px-4 py-2 rounded-full shadow-sm hover:shadow transition no-underline"
           >
-            Explore more →
+            <span>Explore more</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
 
         {/* Content */}
         {loading && weekendDeals.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 animate-pulse">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-pulse">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl p-3 shadow-lg min-w-[260px]">
-                <div className="h-40 w-full bg-gray-200 rounded-t-2xl" />
-                <div className="p-4 space-y-2">
+              <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+                <div className="aspect-[4/3] w-full bg-gray-200" />
+                <div className="p-4 space-y-2.5">
                   <div className="h-4 bg-gray-200 rounded w-3/4" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2" />
-                  <div className="h-3 bg-gray-200 rounded w-1/3" />
+                  <div className="h-3 bg-gray-100 rounded w-1/2" />
+                  <div className="h-4 bg-gray-200 rounded w-1/3 mt-3" />
                 </div>
               </div>
             ))}
           </div>
         ) : weekendDeals.length === 0 ? (
-          <p className="text-center text-gray-500">No weekend deals available right now.</p>
+          <div className="bg-white border border-gray-100 rounded-2xl py-10 px-4 text-center text-sm text-gray-500">
+            No weekend deals available right now.
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {weekendDeals.map((item) => (
               <WeekendDealsItem
                 key={item._id}
@@ -96,7 +106,7 @@ function WeekendDeals() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

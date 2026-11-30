@@ -49,77 +49,89 @@ function NavBar() {
   };
 
   return (
-    <div className="bg-gray-200 pt-4 mb-5">
-      <div className="flex flex-col gap-5">
-        {/* Tabs */}
-        <nav className="px-2">
-          <ul className="grid grid-cols-3 sm:grid-cols-5 gap-4 place-items-center">
-            {/* Explore */}
-            <div className="flex flex-col items-center gap-1">
-              <NavLink to="/explore">
-                <li className="bg-red-600 p-2 md:px-3 md:py-2 rounded-lg shadow hover:scale-105 transition">
-                  <Telescope className="size-5 md:size-6 text-white" />
-                </li>
-              </NavLink>
-              <p className="text-xs md:text-sm font-bold">Explore</p>
-            </div>
+    <section className="bg-white py-6 sm:py-8 px-4">
+      <nav className="max-w-4xl mx-auto">
+        <ul className="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 p-0 m-0 list-none">
+          {/* Explore */}
+          <li>
+            <NavLink
+              to="/explore"
+              className="group flex flex-col items-center justify-center gap-2 p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-red-100 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+            >
+              <span className="w-11 h-11 rounded-xl bg-red-50 text-red-600 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+                <Telescope className="size-5" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-800">Explore</span>
+            </NavLink>
+          </li>
 
-            {/* Stories */}
-            <div className="flex flex-col items-center gap-1">
-              <NavLink to="/stories">
-                <li className="bg-red-600 p-2 md:px-3 md:py-2 rounded-lg shadow hover:scale-105 transition">
-                  <NotebookPen className="size-5 md:size-6 text-white" />
-                </li>
-              </NavLink>
-              <p className="text-xs md:text-sm font-bold">Stories</p>
-            </div>
+          {/* Stories */}
+          <li>
+            <NavLink
+              to="/stories"
+              className="group flex flex-col items-center justify-center gap-2 p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-red-100 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+            >
+              <span className="w-11 h-11 rounded-xl bg-red-50 text-red-600 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+                <NotebookPen className="size-5" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-800">Stories</span>
+            </NavLink>
+          </li>
 
-            {/* Hotels */}
-            <Link to="/hotels-bookings" target="_blank" className="no-underline">
-              <div className="flex flex-col items-center gap-1 text-center">
-                <li className="bg-red-600 p-2 md:px-3 md:py-2 rounded-lg shadow hover:scale-105 transition">
-                  <Hotel className="size-5 md:size-6 text-white" />
-                </li>
-                <p className="text-xs md:text-sm font-bold leading-tight text-black">Hotels</p>
-              </div>
+          {/* Hotels */}
+          <li>
+            <Link
+              to="/hotels-bookings"
+              target="_blank"
+              className="group flex flex-col items-center justify-center gap-2 p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-red-100 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+            >
+              <span className="w-11 h-11 rounded-xl bg-red-50 text-red-600 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+                <Hotel className="size-5" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-800">Hotels</span>
             </Link>
+          </li>
 
-            {/* AI */}
-            <div className="flex flex-col items-center gap-1">
-              <li
-                onClick={() => setAiOpen(true)}
-                className="bg-blue-500 p-2 md:px-3 md:py-2 rounded-lg shadow hover:scale-105 transition cursor-pointer"
-              >
-                <Bot className="size-5 md:size-6 text-white" />
-              </li>
+          {/* AI */}
+          <li>
+            <button
+              type="button"
+              onClick={() => setAiOpen(true)}
+              className="w-full group flex flex-col items-center justify-center gap-2 p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-100 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+            >
+              <span className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+                <Bot className="size-5" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-800">AI Guide</span>
+            </button>
+          </li>
 
-              <AiBot
-                aiOpen={aiOpen}
-                setAiOpen={setAiOpen}
-                sendMessage={sendMessage}
-                input={input}
-                setInput={setInput}
-                message={message}
-                loading={loading}
-                error={error}
-              />
+          {/* About */}
+          <li className="col-span-2 sm:col-span-1">
+            <NavLink
+              to="/about"
+              className="group flex flex-col items-center justify-center gap-2 p-3.5 sm:p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-red-100 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+            >
+              <span className="w-11 h-11 rounded-xl bg-red-50 text-red-600 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+                <BadgeInfo className="size-5" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-800">About</span>
+            </NavLink>
+          </li>
+        </ul>
+      </nav>
 
-              <p className="text-xs md:text-sm font-bold">AI</p>
-            </div>
-
-            {/* About */}
-            <div className="flex flex-col items-center gap-1">
-              <NavLink to="/about">
-                <li className="bg-red-600 p-2 md:px-3 md:py-2 rounded-lg shadow hover:scale-105 transition">
-                  <BadgeInfo className="size-5 md:size-6 text-white" />
-                </li>
-              </NavLink>
-              <p className="text-xs md:text-sm font-bold">About</p>
-            </div>
-          </ul>
-        </nav>
-      </div>
-    </div>
+      <AiBot
+        aiOpen={aiOpen}
+        setAiOpen={setAiOpen}
+        sendMessage={sendMessage}
+        input={input}
+        setInput={setInput}
+        message={message}
+        loading={loading}
+        error={error}
+      />
+    </section>
   );
 }
 

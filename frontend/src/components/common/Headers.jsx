@@ -34,21 +34,29 @@ const Header = ({ onLoginClick, onLogout }) => {
   }, [showDropdown]);
 
   return (
-    <div className="relative   flex  items-center justify-between border-b border-gray-200 px-5 py-4">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-gray-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3.5">
       {/* Logo */}
-      <div className="flex items-center  justify-center gap-2">
-        <img src={assets.sw_logo} className="size-10" />
-        <h4 className="font-bold text-lg">Scenic Wonders</h4>
-      </div>
+      <button
+        type="button"
+        onClick={() => navigate("/")}
+        className="flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group"
+      >
+        <img
+          src={assets.sw_logo}
+          alt="Scenic Wonders"
+          className="size-9 sm:size-10 rounded-xl object-cover shadow-sm ring-1 ring-gray-200/70 group-hover:scale-105 transition-transform duration-200"
+        />
+        <span className="font-bold text-base sm:text-lg tracking-tight text-gray-900">Scenic Wonders</span>
+      </button>
 
       {/* Icons & Login Button */}
-      <div className="flex items-center gap-4 ">
-        {/* Favorite Icon */}
-        <div
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Bookings Icon */}
+        <button
           type="button"
           onClick={() =>
             !user
-              ? toast("Please login to view your Bookinks", {
+              ? toast("Please login to view your Bookings", {
                   icon: "⚠️",
                   style: {
                     background: "#FEF3C7",
@@ -60,19 +68,20 @@ const Header = ({ onLoginClick, onLogout }) => {
               : navigate("/myBookings")
           }
           aria-label="bookings"
-          className="icon-btn"
+          className="icon-btn p-2 rounded-full text-gray-600 hover:bg-amber-50 hover:text-amber-500 transition-colors"
         >
-          <Star className="icon-bookings" />
+          <Star className="w-5 h-5" />
           <span className="tooltip">Bookings</span>
-        </div>
+        </button>
 
         {/* Sign In Button and profile drop down  */}
         {!user ? (
           <button
+            type="button"
             onClick={onLoginClick}
-            className="flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs md:text-sm hover:bg-gray-100"
+            className="flex items-center gap-1.5 rounded-full bg-gray-900 hover:bg-gray-800 text-white px-3.5 sm:px-4 py-2 text-xs md:text-sm font-semibold shadow-sm transition active:scale-95"
           >
-            <User className="size-4 md:size-5" />
+            <User className="size-4" />
             <span className="hidden sm:inline">Sign In</span>
           </button>
         ) : (
@@ -141,7 +150,7 @@ const Header = ({ onLoginClick, onLogout }) => {
           </div>
         )}
       </div>
-    </div>
+    </header>
   );
 };
 
