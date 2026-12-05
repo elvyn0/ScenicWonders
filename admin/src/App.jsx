@@ -13,19 +13,34 @@ function App() {
   const [token, setToken] = useState(localStorage.getItem("token") ? localStorage.getItem("token") : "");
 
   return (
-    <div className="bg-gray-100 min-h-screen">
-      <Toaster />
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3200,
+          style: {
+            borderRadius: "12px",
+            background: "#0f172a",
+            color: "#f8fafc",
+            fontSize: "14px",
+            padding: "10px 14px",
+          },
+        }}
+      />
       {token === "" ? (
         <Login setToken={setToken} />
       ) : (
         <>
-          <Headers setToken={setToken} />{" "}
-          <Routes>
-            <Route path="/" element={<Home />} /> <Route path="/addhotel" element={<AddHotel />} />
-            <Route path="/hotelslist" element={<HotelsList />} />
-            <Route path="/bookingsList" element={<BookingsList />} />
-            <Route path="*" element={<ErrorPage />} />
-          </Routes>
+          <Headers setToken={setToken} />
+          <main className="flex-1 w-full">
+            <Routes>
+              <Route path="/" element={<Home token={token} />} />
+              <Route path="/addhotel" element={<AddHotel token={token} />} />
+              <Route path="/hotelslist" element={<HotelsList />} />
+              <Route path="/bookingsList" element={<BookingsList />} />
+              <Route path="*" element={<ErrorPage />} />
+            </Routes>
+          </main>
         </>
       )}
     </div>
